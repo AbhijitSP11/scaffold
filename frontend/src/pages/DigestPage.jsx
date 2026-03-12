@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchDigest } from '../lib/api';
+import SaveCard from '../components/SaveCard';
 
 export default function DigestPage({ session }) {
   const token = session.access_token;
-  const [digest, setDigest] = useState('');
-  const [saveCount, setSaveCount] = useState(0);
+  const [digest, setDigest] = useState([]);
+  const [generatedAt, setGeneratedAt] = useState('');
+  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -14,8 +16,9 @@ export default function DigestPage({ session }) {
       setLoading(true);
       try {
         const data = await fetchDigest(token);
-        setDigest(data.digest);
-        setSaveCount(data.saveCount || 0);
+        setDigest(data.digest || []);
+        setGeneratedAt(data.generatedAt || '');
+        setMessage(data.message || '');
       } catch (err) {
         setError(err.message);
       }
@@ -30,14 +33,25 @@ export default function DigestPage({ session }) {
         <Link to="/" className="text-sm text-gray-500 hover:text-gray-800">
           &larr; Back to library
         </Link>
-        <span className="text-xl font-bold text-blue-600 tracking-tight ml-auto">SaveLayer</span>
+        <span
+          className="text-xl font-bold tracking-tight ml-auto"
+          style={{ color: '#1B3A5C' }}
+        >
+          SaveLayer
+        </span>
       </nav>
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-semibold text-gray-900 mb-2">Weekly digest</h1>
-        <p className="text-sm text-gray-400 mb-8">
-          {saveCount > 0 ? `Based on ${saveCount} saves from the past 7 days` : 'Your saves from the past 7 days'}
-        </p>
+        {generatedAt && (
+          <p className="text-sm text-gray-400 mb-8">
+            Generated {new Date(generatedAt).toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </p>
+        )}
 
         {error && (
           <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>
@@ -45,11 +59,34 @@ export default function DigestPage({ session }) {
 
         {loading ? (
           <div className="flex justify-center mt-12">
-            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <div
+              className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin"
+              style={{ borderColor: '#1B3A5C', borderTopColor: 'transparent' }}
+            />
+          </div>
+        ) : message ? (
+          <div className="mt-8 text-center text-gray-400">
+            <p className="text-4xl mb-4">&#128221;</p>
+            <p className="text-gray-600 font-medium">{message}</p>
+          </div>
+        ) : digest.length === 0 ? (
+          <div className="mt-8 text-center text-gray-400">
+            <p className="text-4xl mb-4">&#128221;</p>
+            <p className="text-gray-600 font-medium">No digest available yet.</p>
+            <p className="text-sm mt-1">Save more content and check back after 2 weeks.</p>
           </div>
         ) : (
-          <div className="prose prose-sm max-w-none bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
-            <pre className="whitespace-pre-wrap font-sans text-gray-800 leading-relaxed">{digest}</pre>
+          <div className="flex flex-col gap-4">
+            {digest.map((save) => (
+              <div key={save.id}>
+                {save.reason && (
+                  <p className="text-xs text-gray-500 mb-1 px-1 italic">
+                    &#x1F4A1; {save.reason}
+                  </p>
+                )}
+                <SaveCard save={save} onDelete={() => {}} />
+              </div>
+            ))}
           </div>
         )}
       </main>
