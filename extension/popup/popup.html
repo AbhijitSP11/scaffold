@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveLayer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <span class="logo-text">SaveLayer</span>
+      </div>
+      <button id="btn-open-app" class="btn-icon" title="Open app">&#8599;</button>
+    </header>
+
+    <!-- Auth: shown when not logged in -->
+    <div id="view-auth" class="view hidden">
+      <p class="hint">Sign in to start saving content.</p>
+      <button id="btn-signin" class="btn btn-primary">Sign in</button>
+    </div>
+
+    <!-- Save: shown when logged in on a page -->
+    <div id="view-save" class="view hidden">
+      <div id="page-info">
+        <div class="page-title" id="page-title">Loading…</div>
+        <div class="page-url" id="page-url"></div>
+      </div>
+      <button id="btn-save" class="btn btn-primary">
+        <span id="btn-save-text">Save this page</span>
+      </button>
+      <div id="save-status" class="status hidden"></div>
+    </div>
+
+    <!-- Success state -->
+    <div id="view-success" class="view hidden">
+      <div class="success-icon">&#10003;</div>
+      <p class="success-msg">Saved! Claude is summarising…</p>
+      <p class="success-sub" id="success-tags"></p>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
